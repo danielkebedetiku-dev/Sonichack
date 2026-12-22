@@ -1,0 +1,14 @@
+name: Build Sonic 2 ROM
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ROM
+        run: .\build.bat
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: s2built-rom
+          path: s2built.bin
