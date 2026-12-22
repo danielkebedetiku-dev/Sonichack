@@ -1,35 +1,12 @@
-yaml
-name: Build Sonic 2 ROM
+name: Build ROM
 on: [push]
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Unzip s2disasm if needed
-        if: hashFiles('s2.asm') == ''
-        shell: pwsh
-        run: |
-          Expand-Archive -Path s2disasm-master.zip -DestinationPath temp_extract -Force
-          Move-Item -Path temp_extract/s2disasm-master/* -Destination . -Force
-          Remove-Item -Path temp_extract, s2disasm-master.zip -Recurse -Force
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
-          git add .
-          git commit -m "Unzipped s2disasm files"
-          git push
-
-      - name: Build ROM
-        if: hashFiles('s2.asm') != ''
-        run: .\build.bat
-
-      - name: Upload ROM
-        if: hashFiles('s2built.bin') != ''
-        uses: actions/upload-artifact@v4
+      - run: .\build.bat
+      - uses: actions/upload-artifact@v4
         with:
           name: s2built-rom
           path: s2built.bin
